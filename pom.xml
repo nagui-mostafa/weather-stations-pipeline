@@ -25,7 +25,11 @@
             <artifactId>kafka-clients</artifactId>
             <version>3.4.0</version>
         </dependency>
-
+        <dependency>
+            <groupId>org.apache.kafka</groupId>
+            <artifactId>kafka-streams</artifactId>
+            <version>3.4.0</version>
+        </dependency>
         <!-- Add any other dependencies here -->
     </dependencies>
 </project>
