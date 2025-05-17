@@ -1,5 +1,6 @@
 package org.example;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.Serdes;
 import org.apache.kafka.streams.KafkaStreams;
 import org.apache.kafka.streams.StreamsBuilder;
@@ -11,9 +12,9 @@ import java.util.Properties;
 public class RainTriggerAppDSL {
 
     public static void main(String[] args) throws Exception {
-
+        ObjectMapper mapper = new ObjectMapper(); // هنا فقط مرة واحدة
         Properties props = new Properties();
-        props.put("bootstrap.servers", "127.0.0.1:9092");
+        props.setProperty(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "127.0.0.1:9092");
         props.put("application.id", "rain-trigger-dsl-app");
         props.put("default.key.serde", Serdes.String().getClass().getName());
         props.put("default.value.serde", Serdes.String().getClass().getName());
@@ -25,7 +26,6 @@ public class RainTriggerAppDSL {
         KStream<String, String> rainAlerts = weatherStream
                 .filter((key, value) -> {
                     try {
-                        ObjectMapper mapper = new ObjectMapper();
                         Map<String, Object> message = mapper.readValue(value, Map.class);
                         Map<String, Integer> weather = (Map<String, Integer>) message.get("weather");
                         int humidity = weather.get("humidity");
@@ -39,7 +39,6 @@ public class RainTriggerAppDSL {
                 })
                 .mapValues(value -> {
                     try {
-                        ObjectMapper mapper = new ObjectMapper();
                         Map<String, Object> message = mapper.readValue(value, Map.class);
 
                         Object stationId = message.get("station_id");
@@ -52,11 +51,11 @@ public class RainTriggerAppDSL {
                     }
                 });
 
-
         rainAlerts.to("rain_alerts");
 
         KafkaStreams streams = new KafkaStreams(builder.build(), props);
         streams.start();
     }
+
 }
 
