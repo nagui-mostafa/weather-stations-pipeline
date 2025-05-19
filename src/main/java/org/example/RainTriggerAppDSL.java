@@ -12,7 +12,7 @@ import java.util.Properties;
 public class RainTriggerAppDSL {
 
     public static void main(String[] args) throws Exception {
-        ObjectMapper mapper = new ObjectMapper(); // هنا فقط مرة واحدة
+        ObjectMapper mapper = new ObjectMapper();
         Properties props = new Properties();
         props.setProperty(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "127.0.0.1:9092");
         props.put("application.id", "rain-trigger-dsl-app");
@@ -52,7 +52,7 @@ public class RainTriggerAppDSL {
                 });
 
         rainAlerts.to("rain_alerts");
-
+        System.out.println("Yes");
         KafkaStreams streams = new KafkaStreams(builder.build(), props);
         streams.start();
     }
