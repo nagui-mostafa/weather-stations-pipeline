@@ -14,7 +14,7 @@ public class RainTriggerAppDSL {
     public static void main(String[] args) throws Exception {
         ObjectMapper mapper = new ObjectMapper();
         Properties props = new Properties();
-        props.setProperty(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "127.0.0.1:9092");
+        props.setProperty(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "kafka:9092");
         props.put("application.id", "rain-trigger-dsl-app");
         props.put("default.key.serde", Serdes.String().getClass().getName());
         props.put("default.value.serde", Serdes.String().getClass().getName());

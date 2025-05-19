@@ -14,11 +14,11 @@ public class WeatherStationMock {
 
     private static final Random random = new Random();
     private static final AtomicLong sequenceNumber = new AtomicLong(1);
-    private static final long stationId = 1;
+    private static final long stationId = Long.parseLong(System.getenv().getOrDefault("STATION_ID", "1"));
 
     public static void main(String[] args) throws InterruptedException, JsonProcessingException {
         Properties props = new Properties();
-        props.setProperty(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "127.0.0.1:9092");
+        props.setProperty(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "kafka:9092");
         props.setProperty(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
         props.setProperty(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
 

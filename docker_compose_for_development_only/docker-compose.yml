@@ -1,0 +1,99 @@
+# Copyright Broadcom, Inc. All Rights Reserved.
+# SPDX-License-Identifier: APACHE-2.0
+
+services:
+  kafka:
+    image: docker.io/bitnami/kafka:4.0
+    ports:
+      - "9092:9092"
+    volumes:
+      - "kafka_data:/bitnami"
+      # For persistent data: - /path/to/kafka-persistence:/bitnami/kafka
+    environment:
+      # KRaft settings
+      - KAFKA_CFG_NODE_ID=0
+      - KAFKA_CFG_PROCESS_ROLES=controller,broker
+      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=0@kafka:9093
+      # Listeners
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=PLAINTEXT
+  rain-trigger:
+    image: rain-trigger-image
+    depends_on:
+      - kafka
+
+  weather-producer-1:
+    image: weather-producer-image
+    environment:
+      - STATION_ID=1
+    depends_on:
+      - kafka
+
+  weather-producer-2:
+    image: weather-producer-image
+    environment:
+      - STATION_ID=2
+    depends_on:
+      - kafka
+
+  weather-producer-3:
+    image: weather-producer-image
+    environment:
+        - STATION_ID=3
+    depends_on:
+        - kafka
+
+  weather-producer-4:
+      image: weather-producer-image
+      environment:
+        - STATION_ID=4
+      depends_on:
+        - kafka
+
+  weather-producer-5:
+      image: weather-producer-image
+      environment:
+        - STATION_ID=5
+      depends_on:
+        - kafka
+
+  weather-producer-6:
+      image: weather-producer-image
+      environment:
+        - STATION_ID=6
+      depends_on:
+        - kafka
+
+  weather-producer-7:
+      image: weather-producer-image
+      environment:
+        - STATION_ID=7
+      depends_on:
+        - kafka
+
+  weather-producer-8:
+      image: weather-producer-image
+      environment:
+        - STATION_ID=8
+      depends_on:
+        - kafka
+
+  weather-producer-9:
+      image: weather-producer-image
+      environment:
+        - STATION_ID=9
+      depends_on:
+        - kafka
+
+  weather-producer-10:
+      image: weather-producer-image
+      environment:
+        - STATION_ID=10
+      depends_on:
+        - kafka
+volumes:
+  kafka_data:
+    driver: local
