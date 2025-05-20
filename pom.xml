@@ -14,6 +14,7 @@
         <module>rain_trigger</module>
         <module>weather_producer</module>
         <module>weather_status_archive</module>
+        <module>central_station</module>
     </modules>
 
     <properties>
