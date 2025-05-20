@@ -15,18 +15,18 @@ import static java.lang.Thread.sleep;
 
 public class ClientTesterPut {
 
-    private static final String API_URL = "http://localhost:4567/store/";
+    private static final String API_URL = "http://localhost:4567/bitcask/store/";
     private static final Random random = new Random();
     private static final AtomicInteger sequenceNumber = new AtomicInteger(0);
     private static final ObjectMapper mapper = new ObjectMapper();
     private static BufferedWriter logWriter;
 
     public static void main(String[] args) throws Exception {
-        List<String> stationIds = Arrays.asList("station_1", "station_2", "station_3", "station_4");
+        List<Integer> stationIds = Arrays.asList(1, 2, 3, 4);
         logWriter = new BufferedWriter(new FileWriter("put_requests.log", true));
 
         for (int i = 0; i < 1000; i++) {
-            String stationId = stationIds.get(random.nextInt(stationIds.size()));
+            int stationId = stationIds.get(random.nextInt(stationIds.size()));
             String jsonPayload = createRandomMessage(stationId);
             sendPutRequest(stationId, jsonPayload);
             sleep(20_000);
@@ -35,7 +35,7 @@ public class ClientTesterPut {
 
     }
 
-    private static String createRandomMessage(String stationId) throws Exception {
+    private static String createRandomMessage(Integer stationId) throws Exception {
         Map<String, Object> message = new LinkedHashMap<>();
         message.put("station_id", stationId);
         message.put("s_no", sequenceNumber.getAndIncrement());
@@ -57,7 +57,7 @@ public class ClientTesterPut {
     }
 
 
-    private static void sendPutRequest(String key, String jsonPayload) throws Exception {
+    private static void sendPutRequest(int key, String jsonPayload) throws Exception {
         // سجل الرسالة في الملف مع الطابع الزمني
         logWriter.write(System.currentTimeMillis() + " PUT " + key + " Payload: " + jsonPayload);
         logWriter.newLine();

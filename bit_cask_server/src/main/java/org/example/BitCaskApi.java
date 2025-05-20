@@ -12,14 +12,14 @@ public class BitCaskApi {
         BitCaskStore store = new BitCaskStore("bitcask-data");
 
         port(4567);
-        put("/store/:key", (req, res) -> {
+        put("bitcask/store/:key", (req, res) -> {
             String key = req.params(":key");
             String value = req.body();
             store.put(key, value);
             return "Stored key: " + key;
         });
 
-        get("/store/:key", (req, res) -> {
+        get("/bitcask/store/:key", (req, res) -> {
             String key = req.params(":key");
             System.out.println(key);
             String value = store.get(key);

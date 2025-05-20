@@ -5,14 +5,12 @@ API_URL="http://localhost:4567/bitcask"
 function view_all {
     timestamp=$(date +%s)
     output_file="${timestamp}.csv"
-    # استخدم to_entries لتحويل الـ JSON map لمصفوفة مفتاح-قيمة قبل التفريغ للـ CSV
     curl -s "${API_URL}/all" | jq -r 'to_entries[] | [.key, .value] | @csv' > "$output_file"
     echo "All keys and values saved to $output_file"
 }
 
 function view_key {
     key="$1"
-    # endpoint الصحيح حسب كود الـ API هو /store/:key
     curl -s "${API_URL}/store/${key}"
 }
 
@@ -28,6 +26,9 @@ function perf_test {
     done
     wait
 }
+
+# CLI logic below remains unchanged
+
 
 if [[ "$1" == "--view-all" ]]; then
     view_all
