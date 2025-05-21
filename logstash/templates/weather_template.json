@@ -1,0 +1,14 @@
+{
+  "index_patterns": ["weather_data*"],
+  "mappings": {
+    "properties": {
+      "station_id": { "type": "keyword" },
+      "battery_status": { "type": "keyword" },
+      "status_timestamp": { "type": "date" },
+      "s_no": { "type": "long" },
+      "humidity": { "type": "integer" },
+      "temperature": { "type": "integer" },
+      "wind_speed": { "type": "integer" }
+    }
+  }
+}

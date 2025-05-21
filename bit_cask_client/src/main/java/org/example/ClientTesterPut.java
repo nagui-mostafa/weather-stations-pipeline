@@ -58,7 +58,6 @@ public class ClientTesterPut {
 
 
     private static void sendPutRequest(int key, String jsonPayload) throws Exception {
-        // سجل الرسالة في الملف مع الطابع الزمني
         logWriter.write(System.currentTimeMillis() + " PUT " + key + " Payload: " + jsonPayload);
         logWriter.newLine();
         logWriter.flush();
