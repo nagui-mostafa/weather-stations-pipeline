@@ -1,6 +1,5 @@
 package org.example;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerConfig;
@@ -82,6 +81,7 @@ public class OpenMeteo {
         JSONArray windArr = hourly.getJSONArray("windspeed_80m");
         JSONArray tempArr = hourly.getJSONArray("temperature_80m");
 
+        // Get the latest (last) value
         int lastIdx = timeArr.length() - 1;
         long timestamp = timeArr.getLong(lastIdx);
 
