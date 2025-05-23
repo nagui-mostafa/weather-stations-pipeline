@@ -26,8 +26,13 @@ public class WeatherStationMock {
         KafkaProducer<String, String> producer = new KafkaProducer<>(props);
 
         while (true) {
-            if (random.nextDouble() < 0.1) {
-                // Simulate 10% message loss
+            // First increment the sequence number regardless of whether message is sent
+            long currentSequence = sequenceNumber.getAndIncrement();
+
+            // In the main loop:
+            if (currentSequence % 10 == 0) {
+                // Drop messages with sequence numbers divisible by 10
+                System.out.println("Dropping message with sequence number: " + currentSequence);
                 Thread.sleep(1000);
                 continue;
             }
@@ -37,7 +42,7 @@ public class WeatherStationMock {
 
             Map<String, Object> message = new LinkedHashMap<>();
             message.put("station_id", stationId);
-            message.put("s_no", sequenceNumber.getAndIncrement());
+            message.put("s_no", currentSequence);
             message.put("battery_status", batteryStatus);
             message.put("status_timestamp", timestamp);
 

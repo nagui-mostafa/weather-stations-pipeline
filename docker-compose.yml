@@ -22,22 +22,30 @@ services:
       - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=PLAINTEXT
 
   # Analytics Stack
+  # For Elasticsearch service
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.9.0
     environment:
       - discovery.type=single-node
       - ES_JAVA_OPTS=-Xms512m -Xmx512m
+      - xpack.security.enabled=false  # Disable security entirely
+      - xpack.security.http.ssl.enabled=false
     ports:
       - "9200:9200"
     volumes:
       - es_data:/usr/share/elasticsearch/data
 
+  # For Kibana service
   kibana:
     image: docker.elastic.co/kibana/kibana:8.9.0
     ports:
       - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      # Username and password removed
     depends_on:
       - elasticsearch
+
 
   # Bitcask Key-Value Store
   bitcask-server:
@@ -50,16 +58,6 @@ services:
       - bitcask_data:/app/bitcask-data
     depends_on:
       - kafka
-
-  logstash:
-    image: docker.elastic.co/logstash/logstash:8.9.0
-    volumes:
-      - ./logstash/pipelines:/usr/share/logstash/pipelines/  # Pipeline config
-      - /Users/naguimostafa/Desktop/DDIA-Project/weather_status_archive:/parquet_data  # Parquet files
-    depends_on:
-      - elasticsearch
-    environment:
-      LS_JAVA_OPTS: "-Xmx512m -Xms512m"
 
   # Central Processing Unit
   central-station:
@@ -86,7 +84,7 @@ services:
       - kafka
 
     # Base template for weather-producer services to reduce repetition
-  weather-producer-base: &weather-producer-base
+  weather-producer-1: &weather-producer-base
     build:
       context: .
       dockerfile: docker/weather_producer.Dockerfile
@@ -96,11 +94,6 @@ services:
     x-abstract: true  # Mark as abstract
 
     # Weather Producers with different STATION_ID environment variable
-  weather-producer-1:
-    <<: *weather-producer-base
-    environment:
-      - STATION_ID=1
-
   weather-producer-2:
     <<: *weather-producer-base
     environment:
@@ -145,6 +138,7 @@ services:
     <<: *weather-producer-base
     environment:
       - STATION_ID=10
+
 volumes:
   kafka_data:
     driver: local

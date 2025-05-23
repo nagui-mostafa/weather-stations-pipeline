@@ -1,7 +1,6 @@
 package org.example;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.kafka.clients.consumer.*;
 import org.apache.kafka.common.errors.WakeupException;
@@ -17,9 +16,10 @@ public class KafkaConsumer {
   private static final Logger logger = LoggerFactory.getLogger(KafkaConsumer.class);
   private static final String TOPIC = "weather_data";
   private static final String GROUP_ID = "central-station-group";
-  private static final String BOOTSTRAP_SERVERS = System.getenv("KAFKA_BOOTSTRAP_SERVERS");
+  private static final String BOOTSTRAP_SERVERS = System.getenv().getOrDefault("KAFKA_BOOTSTRAP_SERVERS", "kafka:9092");
 
   private final org.apache.kafka.clients.consumer.KafkaConsumer<String, String> consumer;
+  private final ElasticClient elasticClient;
   private boolean running = true;
 
   public KafkaConsumer() {
@@ -31,6 +31,7 @@ public class KafkaConsumer {
     props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
 
     this.consumer = new org.apache.kafka.clients.consumer.KafkaConsumer<>(props);
+    this.elasticClient = new ElasticClient();
     Runtime.getRuntime().addShutdownHook(new Thread(this::shutdown));
   }
 
@@ -50,8 +51,9 @@ public class KafkaConsumer {
 
           // Archive to Parquet
           ParquetArchiver.archive(message);
-          // TODO: Add ElasticSearch indexing
-          // TODO: Update Bitcask
+
+          // Index to ElasticSearch
+          elasticClient.indexMessage(message);
         }
       }
     } catch (WakeupException e) {
@@ -69,6 +71,9 @@ public class KafkaConsumer {
     running = false;
     consumer.wakeup();
     ParquetArchiver.flushAll(); // Flush remaining data
+
+    // Index all archived data from Parquet files to Elasticsearch
+    elasticClient.indexFromParquetFiles();
   }
 
   public static void main(String[] args) {
