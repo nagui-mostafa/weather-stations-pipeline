@@ -13,7 +13,8 @@
         <module>bit_cask_server</module>
         <module>rain_trigger</module>
         <module>weather_producer</module>
-        <module>central_station</module>
+        <module>open_meteo</module>
+
     </modules>
 
     <properties>
