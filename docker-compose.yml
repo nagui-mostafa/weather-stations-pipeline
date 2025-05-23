@@ -93,6 +93,16 @@ services:
       - kafka
     x-abstract: true  # Mark as abstract
 
+  open-meteo:
+    build:
+      context: .
+      dockerfile: docker/open_meteo.Dockerfile
+    image: open-meteo-image
+    environment:
+      - STATION_ID=0
+    depends_on:
+      - kafka
+
     # Weather Producers with different STATION_ID environment variable
   weather-producer-2:
     <<: *weather-producer-base
