@@ -15,6 +15,7 @@
         <module>weather_producer</module>
         <module>central_station</module>
         <module>open_meteo</module>
+        <module>elasticsearch_indexer</module>
 
     </modules>
 

@@ -28,13 +28,39 @@ services:
     environment:
       - discovery.type=single-node
       - ES_JAVA_OPTS=-Xms512m -Xmx512m
-      - xpack.security.enabled=false  # Disable security entirely
+      - xpack.security.enabled=false
       - xpack.security.http.ssl.enabled=false
     ports:
       - "9200:9200"
     volumes:
       - es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9200"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
+  # Elasticsearch Indexer Service (add this)
+  # Elasticsearch Indexer Service
+  elasticsearch-indexer:
+    build:
+      context: .
+      dockerfile: docker/elasticsearch_indexer.Dockerfile
+    environment:
+      - ELASTICSEARCH_HOST=elasticsearch:9200
+      - ARCHIVE_DIR=/app/weather_status_archive
+    volumes:
+      - /Users/naguimostafa/Desktop/DDIA-Project/weather_status_archive:/app/weather_status_archive
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      kibana:
+        condition: service_healthy
+    deploy:
+      restart_policy:
+        condition: on-failure
+        max_attempts: 3
+  # For Kibana service
   # For Kibana service
   kibana:
     image: docker.elastic.co/kibana/kibana:8.9.0
@@ -42,9 +68,15 @@ services:
       - "5601:5601"
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
-      # Username and password removed
     depends_on:
-      - elasticsearch
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5601/api/status"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
 
   # Bitcask Key-Value Store
@@ -68,12 +100,12 @@ services:
       - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
       - ELASTICSEARCH_HOST=elasticsearch:9200
       - BITCASK_SERVER_URL=http://bitcask-server:4567
+      - ELASTICSEARCH_ENABLED=${ELASTICSEARCH_ENABLED:-false}
     volumes:
       - /Users/naguimostafa/Desktop/DDIA-Project/weather_status_archive:/app/weather_status_archive
     depends_on:
       - kafka
       - bitcask-server
-      - elasticsearch
 
   rain-trigger:
     build:

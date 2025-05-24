@@ -17,6 +17,8 @@ public class KafkaConsumer {
   private static final String TOPIC = "weather_data";
   private static final String GROUP_ID = "central-station-group";
   private static final String BOOTSTRAP_SERVERS = System.getenv().getOrDefault("KAFKA_BOOTSTRAP_SERVERS", "kafka:9092");
+  private static final boolean ELASTICSEARCH_ENABLED = Boolean.parseBoolean(
+          System.getenv().getOrDefault("ELASTICSEARCH_ENABLED", "false"));
 
   private final org.apache.kafka.clients.consumer.KafkaConsumer<String, String> consumer;
   private final ElasticClient elasticClient;
@@ -31,47 +33,57 @@ public class KafkaConsumer {
     props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
 
     this.consumer = new org.apache.kafka.clients.consumer.KafkaConsumer<>(props);
-    this.elasticClient = new ElasticClient();
+
+    // Only initialize ElasticClient if enabled
+    if (ELASTICSEARCH_ENABLED) {
+      logger.info("Elasticsearch integration enabled");
+      this.elasticClient = new ElasticClient();
+    } else {
+      logger.info("Elasticsearch integration disabled");
+      this.elasticClient = null;
+    }
+
     Runtime.getRuntime().addShutdownHook(new Thread(this::shutdown));
   }
 
   public void run() {
-      try {
-          consumer.subscribe(Collections.singleton(TOPIC));
-          logger.info("Subscribed to topic: {}", TOPIC);
+    try {
+      consumer.subscribe(Collections.singleton(TOPIC));
+      logger.info("Subscribed to topic: {}", TOPIC);
 
-          BitCaskClient bitcaskClient = new BitCaskClient();
+      BitCaskClient bitcaskClient = new BitCaskClient();
 
-          while (running) {
-              ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(100));
+      while (running) {
+        ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(100));
 
-              for (ConsumerRecord<String, String> record : records) {
-                  logger.info("Received message: key={}, value={}", record.key(), record.value());
+        for (ConsumerRecord<String, String> record : records) {
+          logger.info("Received message: key={}, value={}", record.key(), record.value());
 
-                  // Convert JSON to Map
-                  Map<String, Object> message = new ObjectMapper().readValue(record.value(), Map.class);
+          // Convert JSON to Map
+          Map<String, Object> message = new ObjectMapper().readValue(record.value(), Map.class);
 
-                  // Archive to Parquet
-                  ParquetArchiver.archive(message);
+          // Archive to Parquet (always done)
+          ParquetArchiver.archive(message);
 
-                  // Index to ElasticSearch
-                  elasticClient.indexMessage(message);
-
-
-                  // Store in BitCask - use station_id as key
-                  String stationId = String.valueOf(message.get("station_id"));
-                  logger.info("Storing message with key {} in BitCask", stationId);
-                  bitcaskClient.putMessage(stationId, record.value());
-              }
+          // Index to ElasticSearch (conditional)
+          if (ELASTICSEARCH_ENABLED && elasticClient != null) {
+            elasticClient.indexMessage(message);
           }
-      } catch (WakeupException e) {
-          // Ignore for shutdown
-      } catch (JsonProcessingException e) {
-          throw new RuntimeException(e);
-      } finally {
-          consumer.close();
-          logger.info("Kafka consumer closed");
+
+          // Store in BitCask - use station_id as key
+          String stationId = String.valueOf(message.get("station_id"));
+          logger.info("Storing message with key {} in BitCask", stationId);
+          bitcaskClient.putMessage(stationId, record.value());
+        }
       }
+    } catch (WakeupException e) {
+      // Ignore for shutdown
+    } catch (JsonProcessingException e) {
+      throw new RuntimeException(e);
+    } finally {
+      consumer.close();
+      logger.info("Kafka consumer closed");
+    }
   }
 
   private void shutdown() {
@@ -80,8 +92,10 @@ public class KafkaConsumer {
     consumer.wakeup();
     ParquetArchiver.flushAll(); // Flush remaining data
 
-    // Index all archived data from Parquet files to Elasticsearch
-    elasticClient.indexFromParquetFiles();
+    // Index all archived data from Parquet files to Elasticsearch if enabled
+    if (ELASTICSEARCH_ENABLED && elasticClient != null) {
+      elasticClient.indexFromParquetFiles();
+    }
   }
 
   public static void main(String[] args) {

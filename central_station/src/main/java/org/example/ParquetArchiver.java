@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class ParquetArchiver {
   private static final Logger logger = LoggerFactory.getLogger(ParquetArchiver.class);
-  private static final int BATCH_SIZE = 10000; // 10K records per file
+  private static final int BATCH_SIZE = 10; // 10K records per file
   private static final String OUTPUT_DIR = "/app/weather_status_archive";
 
   // Thread-safe storage: Key = "stationId_date", Value = batch of messages
