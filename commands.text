@@ -1,0 +1,27 @@
+ ##Commands to run in the terminal##
+
+## profiling ##
+# This script is used to run the Java Flight Recorder (JFR) profiling on a Java application.
+-   chmod +x run_jfr_profiling.sh
+-   ./run_jfr_profiling.sh
+
+## BitCask Client ##
+-   chmod +x bit_cask_client.sh
+-   ./bit_cask_client.sh --view-all
+-   ./bit_cask_client.sh --view --key=5
+-   ./bit_cask_client.sh --perf --clients=100
+
+
+## Cleanup ##
+-   rm /Users/naguimostafa/Desktop/DDIA-Project/bit_cask_client/*.csv
+-   rm -rf /Users/naguimostafa/Desktop/DDIA-Project/weather_status_archive/*
+
+
+## Elasticsearch Indexer Container ##
+-   docker-compose up --build elasticsearch elasticsearch-indexer
+
+## All Containers ##
+-   docker-compose down -v && ELASTICSEARCH_ENABLED=false docker-compose up --build
+
+## All Containers without Elasticsearch Indexer ##
+-   docker-compose down -v && ELASTICSEARCH_ENABLED=false docker-compose up --build --scale elasticsearch-indexer=0

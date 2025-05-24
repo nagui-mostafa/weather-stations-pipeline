@@ -103,6 +103,7 @@ services:
       - ELASTICSEARCH_ENABLED=${ELASTICSEARCH_ENABLED:-false}
     volumes:
       - /Users/naguimostafa/Desktop/DDIA-Project/weather_status_archive:/app/weather_status_archive
+      - ./profiling:/app/profiling
     depends_on:
       - kafka
       - bitcask-server
