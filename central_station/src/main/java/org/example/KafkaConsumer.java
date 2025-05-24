@@ -36,34 +36,42 @@ public class KafkaConsumer {
   }
 
   public void run() {
-    try {
-      consumer.subscribe(Collections.singleton(TOPIC));
-      logger.info("Subscribed to topic: {}", TOPIC);
+      try {
+          consumer.subscribe(Collections.singleton(TOPIC));
+          logger.info("Subscribed to topic: {}", TOPIC);
 
-      while (running) {
-        ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(100));
+          BitCaskClient bitcaskClient = new BitCaskClient();
 
-        for (ConsumerRecord<String, String> record : records) {
-          logger.info("Received message: key={}, value={}", record.key(), record.value());
+          while (running) {
+              ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(100));
 
-          // Convert JSON to Map
-          Map<String, Object> message = new ObjectMapper().readValue(record.value(), Map.class);
+              for (ConsumerRecord<String, String> record : records) {
+                  logger.info("Received message: key={}, value={}", record.key(), record.value());
 
-          // Archive to Parquet
-          ParquetArchiver.archive(message);
+                  // Convert JSON to Map
+                  Map<String, Object> message = new ObjectMapper().readValue(record.value(), Map.class);
 
-          // Index to ElasticSearch
-          elasticClient.indexMessage(message);
-        }
+                  // Archive to Parquet
+                  ParquetArchiver.archive(message);
+
+                  // Index to ElasticSearch
+                  elasticClient.indexMessage(message);
+
+
+                  // Store in BitCask - use station_id as key
+                  String stationId = String.valueOf(message.get("station_id"));
+                  logger.info("Storing message with key {} in BitCask", stationId);
+                  bitcaskClient.putMessage(stationId, record.value());
+              }
+          }
+      } catch (WakeupException e) {
+          // Ignore for shutdown
+      } catch (JsonProcessingException e) {
+          throw new RuntimeException(e);
+      } finally {
+          consumer.close();
+          logger.info("Kafka consumer closed");
       }
-    } catch (WakeupException e) {
-      // Ignore for shutdown
-    } catch (JsonProcessingException e) {
-      throw new RuntimeException(e);
-    } finally {
-      consumer.close();
-      logger.info("Kafka consumer closed");
-    }
   }
 
   private void shutdown() {
