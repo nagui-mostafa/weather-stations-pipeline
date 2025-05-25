@@ -1,5 +1,6 @@
 # Copyright Broadcom, Inc. All Rights Reserved.
 # SPDX-License-Identifier: APACHE-2.0
+version: "3.8"
 
 services:
   # KRaft Kafka (no ZooKeeper)
@@ -52,10 +53,8 @@ services:
     volumes:
       - ./weather_status_archive:/app/weather_status_archive
     depends_on:
-      elasticsearch:
-        condition: service_healthy
-      kibana:
-        condition: service_healthy
+      - elasticsearch
+      - kibana
     deploy:
       restart_policy:
         condition: on-failure
@@ -69,8 +68,8 @@ services:
     environment:
       - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
     depends_on:
-      elasticsearch:
-        condition: service_healthy
+      - elasticsearch
+
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:5601/api/status"]
       interval: 10s
