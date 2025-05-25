@@ -13,8 +13,8 @@
 
 
 ## Cleanup ##
--   rm /Users/naguimostafa/Desktop/DDIA-Project/bit_cask_client/*.csv
--   rm -rf /Users/naguimostafa/Desktop/DDIA-Project/weather_status_archive/*
+-   rm ./bit_cask_client/*.csv
+-   rm -rf ./weather_status_archive/*
 
 
 ## Elasticsearch Indexer Container ##

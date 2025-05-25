@@ -50,7 +50,7 @@ services:
       - ELASTICSEARCH_HOST=elasticsearch:9200
       - ARCHIVE_DIR=/app/weather_status_archive
     volumes:
-      - /Users/naguimostafa/Desktop/DDIA-Project/weather_status_archive:/app/weather_status_archive
+      - ./weather_status_archive:/app/weather_status_archive
     depends_on:
       elasticsearch:
         condition: service_healthy
@@ -102,7 +102,7 @@ services:
       - BITCASK_SERVER_URL=http://bitcask-server:4567
       - ELASTICSEARCH_ENABLED=${ELASTICSEARCH_ENABLED:-false}
     volumes:
-      - /Users/naguimostafa/Desktop/DDIA-Project/weather_status_archive:/app/weather_status_archive
+      - ./weather_status_archive:/app/weather_status_archive
       - ./profiling:/app/profiling
     depends_on:
       - kafka
@@ -125,7 +125,7 @@ services:
     depends_on:
       - kafka
     x-abstract: true  # Mark as abstract
-
+  
   open-meteo:
     build:
       context: .
