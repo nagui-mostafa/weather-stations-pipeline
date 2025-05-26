@@ -27,6 +27,8 @@ spec:
         - env:
             - name: STATION_ID
               value: "9"
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka:9092"
           image: youssefaboelwafa/weather-station:weather-producer-image
           name: weather-producer-9
           resources: {}

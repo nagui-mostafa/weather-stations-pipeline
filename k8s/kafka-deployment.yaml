@@ -41,12 +41,14 @@ spec:
             - name: KAFKA_CFG_NODE_ID
               value: "0"
             - name: KAFKA_CFG_PROCESS_ROLES
-              value: controller,broker
+              value: broker,controller
+            - name: KAFKA_CFG_CLUSTER_ID
+              value: "test-cluster-1"
           image: docker.io/bitnami/kafka:4.0
           name: kafka
           ports:
             - containerPort: 9092
-          resources: {}
+          resources: { }
           volumeMounts:
             - mountPath: /bitnami
               name: kafka-data
@@ -55,4 +57,4 @@ spec:
         - name: kafka-data
           persistentVolumeClaim:
             claimName: kafka-data
-status: {}
+status: { }

@@ -24,7 +24,12 @@ spec:
         io.kompose.service: weather-producer-1
     spec:
       containers:
-        - image: youssefaboelwafa/weather-station:weather-producer-image
+        - env:
+            - name: STATION_ID
+              value: "1"
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka:9092"
+          image: youssefaboelwafa/weather-station:weather-producer-image
           name: weather-producer-1
           resources: { }
       restartPolicy: Always
